@@ -15,3 +15,4 @@ C:\Users\firuz\OneDrive\Desktop\MiniSomon.tj\Application\obj\Debug\net10.0\Appli
 C:\Users\firuz\OneDrive\Desktop\MiniSomon.tj\Application\obj\Debug\net10.0\refint\Application.dll
 C:\Users\firuz\OneDrive\Desktop\MiniSomon.tj\Application\obj\Debug\net10.0\Application.pdb
 C:\Users\firuz\OneDrive\Desktop\MiniSomon.tj\Application\obj\Debug\net10.0\ref\Application.dll
+C:\Users\firuz\OneDrive\Desktop\MiniSomon.tj\Application\obj\Debug\net10.0\Application.sourcelink.json

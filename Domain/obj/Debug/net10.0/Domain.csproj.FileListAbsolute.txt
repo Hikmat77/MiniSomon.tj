@@ -9,3 +9,4 @@ C:\Users\firuz\OneDrive\Desktop\MiniSomon.tj\Domain\obj\Debug\net10.0\Domain.dll
 C:\Users\firuz\OneDrive\Desktop\MiniSomon.tj\Domain\obj\Debug\net10.0\refint\Domain.dll
 C:\Users\firuz\OneDrive\Desktop\MiniSomon.tj\Domain\obj\Debug\net10.0\Domain.pdb
 C:\Users\firuz\OneDrive\Desktop\MiniSomon.tj\Domain\obj\Debug\net10.0\ref\Domain.dll
+C:\Users\firuz\OneDrive\Desktop\MiniSomon.tj\Domain\obj\Debug\net10.0\Domain.sourcelink.json

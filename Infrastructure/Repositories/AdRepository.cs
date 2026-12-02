@@ -16,9 +16,10 @@ public class AdRepository(AppDbContext appDbContext) : IAdRepository
         return await _context.SaveChangesAsync() > 0;
     }
 
-    public async Task<bool> DeleteAdAsync(int id)
+    public async Task<bool> DeleteAdAsync(int id, int? ownerUserId)
     {
-        var ad = await _context.Ads.FirstOrDefaultAsync(x => x.Id == id);
+        var ad = await _context.Ads.FirstOrDefaultAsync(x =>
+            x.Id == id && (!ownerUserId.HasValue || x.UserId == ownerUserId.Value));
         if (ad is null)
         {
             return false;
@@ -96,9 +97,10 @@ public class AdRepository(AppDbContext appDbContext) : IAdRepository
             .ExecuteUpdateAsync(x => x.SetProperty(a => a.ViewsCount, a => a.ViewsCount + 1)) > 0;
     }
 
-    public async Task<bool> UpdateAdAsync(Ad ad)
+    public async Task<bool> UpdateAdAsync(Ad ad, int? ownerUserId)
     {
-        var existingAd = await _context.Ads.FirstOrDefaultAsync(x => x.Id == ad.Id);
+        var existingAd = await _context.Ads.FirstOrDefaultAsync(x =>
+            x.Id == ad.Id && (!ownerUserId.HasValue || x.UserId == ownerUserId.Value));
         if (existingAd is null)
         {
             return false;

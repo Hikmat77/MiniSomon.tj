@@ -1,6 +1,4 @@
 using System.Net;
-using System.Security.Cryptography;
-using System.Text;
 using Application.DTOs.users;
 using Application.Interfaces;
 using Application.Responses;
@@ -9,9 +7,10 @@ using Domain.Interfaces;
 
 namespace Application.Services;
 
-public class UserService(IUserRepository userRepository) : IUserService
+public class UserService(IUserRepository userRepository, IPasswordService passwordService) : IUserService
 {
     private IUserRepository repository = userRepository;
+    private IPasswordService _passwordService = passwordService;
 
     public async Task<ApiResponse<string>> AddUserAsync(CreateUserDto request)
     {
@@ -19,13 +18,18 @@ public class UserService(IUserRepository userRepository) : IUserService
         {
             return new ApiResponse<string>(HttpStatusCode.BadRequest, "FullName, Phone, Email and Password are required.");
         }
+        if (await repository.GetUserByEmailAsync(request.Email.Trim()) is not null)
+        {
+            return new ApiResponse<string>(HttpStatusCode.Conflict, "Email is already registered.");
+        }
         var user = new User()
         {
             FullName = request.FullName.Trim(),
             Phone = request.Phone.Trim(),
-            Email = request.Email.Trim(),
-            Password = HashPassword(request.Password)
+            Email = request.Email.Trim().ToLowerInvariant(),
+            Role = "User"
         };
+        user.Password = _passwordService.Hash(user, request.Password);
         var res = await repository.AddUserAsync(user);
         return res == true
         ? new ApiResponse<string>(HttpStatusCode.Created, "Added!")
@@ -43,9 +47,14 @@ public class UserService(IUserRepository userRepository) : IUserService
             Id = id,
             FullName = request.FullName.Trim(),
             Phone = request.Phone.Trim(),
-            Email = request.Email.Trim(),
-            Password = HashPassword(request.Password)
+            Email = request.Email.Trim().ToLowerInvariant()
         };
+        user.Password = _passwordService.Hash(user, request.Password);
+        var existingEmail = await repository.GetUserByEmailAsync(user.Email);
+        if (existingEmail is not null && existingEmail.Id != id)
+        {
+            return new ApiResponse<string>(HttpStatusCode.Conflict, "Email is already registered.");
+        }
         var res = await repository.UpdateUserAsync(user);
         return res == true
         ? new ApiResponse<string>(HttpStatusCode.OK, "Updated!")
@@ -77,17 +86,22 @@ public class UserService(IUserRepository userRepository) : IUserService
         return new ApiResponse<UserDto>(HttpStatusCode.OK, "User with given id.", res);
     }
 
-    public async Task<ApiResponse<List<UserDto>>> GetUsersAsync()
+    public async Task<PagedResponse<UserDto>> GetUsersAsync(Domain.Filters.PaginationParameters pagination)
     {
-        var users = await repository.GetUsersAsync();
-        var res = users.Select(x => new UserDto()
+        var users = await repository.GetUsersAsync(pagination);
+        var res = users.Items.Select(x => new UserDto()
         {
             Id = x.Id,
             FullName = x.FullName,
             Phone = x.Phone,
             Email = x.Email
         }).ToList();
-        return new ApiResponse<List<UserDto>>(HttpStatusCode.OK, "List of users.", res);
+        return new PagedResponse<UserDto>(
+            res,
+            users.TotalCount,
+            users.PageNumber,
+            users.PageSize,
+            "List of users.");
     }
 
     private bool IsInvalid(string fullName, string phone, string email, string password)
@@ -96,10 +110,5 @@ public class UserService(IUserRepository userRepository) : IUserService
             || string.IsNullOrWhiteSpace(phone)
             || string.IsNullOrWhiteSpace(email)
             || string.IsNullOrWhiteSpace(password);
-    }
-
-    private string HashPassword(string password)
-    {
-        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(password)));
     }
 }

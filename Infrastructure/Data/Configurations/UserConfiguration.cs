@@ -16,5 +16,7 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(x => x.Phone).HasColumnName("phone").HasMaxLength(20).IsRequired();
         builder.Property(x => x.Email).HasColumnName("email").HasMaxLength(100).IsRequired();
         builder.Property(x => x.Password).HasColumnName("password").HasColumnType("text").IsRequired();
+        builder.Property(x => x.Role).HasColumnName("role").HasMaxLength(20).HasDefaultValue("User").IsRequired();
+        builder.HasIndex(x => x.Email).IsUnique();
     }
 }

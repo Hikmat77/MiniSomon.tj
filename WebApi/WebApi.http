@@ -1,6 +1,51 @@
 @WebApi_HostAddress = http://localhost:5079
 
-GET {{WebApi_HostAddress}}/weatherforecast/
-Accept: application/json
+### Register the first user (Admin) or a later user (User)
+POST {{WebApi_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+  "fullName": "MiniSomon Admin",
+  "phone": "+992900000000",
+  "email": "admin@example.com",
+  "password": "ChangeThisPassword123!"
+}
+
+### Login and copy the returned token to @token
+POST {{WebApi_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@example.com",
+  "password": "ChangeThisPassword123!"
+}
 
 ###
+@token = replace-with-jwt
+
+### Browse paginated ads (public)
+GET {{WebApi_HostAddress}}/api/ads?pageNumber=1&pageSize=10
+Accept: application/json
+
+### Create an ad for the authenticated user
+POST {{WebApi_HostAddress}}/api/ads
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Sample ad",
+  "description": "Ad description",
+  "price": 100,
+  "location": "Dushanbe",
+  "categoryId": 1
+}
+
+### Admin-only: create a category
+POST {{WebApi_HostAddress}}/api/categories
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Electronics",
+  "description": "Electronic goods"
+}

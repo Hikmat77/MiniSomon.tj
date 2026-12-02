@@ -1,6 +1,7 @@
 using Application.DTOs.categories;
 using Application.Interfaces;
 using Application.Responses;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace WebAPI.Controllers;
@@ -33,6 +34,7 @@ public class CategoriesController(
     }
 
     [HttpPost]
+    [Authorize(Roles = "Admin")]
     public async Task<ApiResponse<string>> AddCategory(CreateCategoryDto request)
     {
         _logger.LogInformation("POST api/Categories {date}", DateTime.Now);
@@ -42,6 +44,7 @@ public class CategoriesController(
     }
 
     [HttpPut("{id:int}")]
+    [Authorize(Roles = "Admin")]
     public async Task<ApiResponse<string>> UpdateCategory(int id, UpdateCategoryDto request)
     {
         _logger.LogInformation("PUT api/Categories/{id} {date}", id, DateTime.Now);
@@ -51,6 +54,7 @@ public class CategoriesController(
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = "Admin")]
     public async Task<ApiResponse<string>> DeleteCategory(int id)
     {
         _logger.LogInformation("DELETE api/Categories/{id} {date}", id, DateTime.Now);

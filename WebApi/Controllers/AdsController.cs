@@ -2,6 +2,8 @@ using Application.DTOs.ads;
 using Application.Interfaces;
 using Application.Responses;
 using Domain.Filters;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace WebAPI.Controllers;
@@ -34,30 +36,48 @@ public class AdsController(
     }
 
     [HttpPost]
-    public async Task<ApiResponse<string>> AddAd(CreateAdDto request)
+    [Authorize]
+    public async Task<IActionResult> AddAd(CreateAdDto request)
     {
         _logger.LogInformation("POST api/Ads {date}", DateTime.Now);
+        if (!TryGetUserId(out var userId))
+        {
+            return Unauthorized();
+        }
+        request.UserId = userId;
         var res = await service.AddAdAsync(request);
         Response.StatusCode = (int)res.StatusCode;
-        return res;
+        return StatusCode((int)res.StatusCode, res);
     }
 
     [HttpPut("{id:int}")]
-    public async Task<ApiResponse<string>> UpdateAd(int id, UpdateAdDto request)
+    [Authorize]
+    public async Task<IActionResult> UpdateAd(int id, UpdateAdDto request)
     {
         _logger.LogInformation("PUT api/Ads/{id} {date}", id, DateTime.Now);
-        var res = await service.UpdateAdAsync(id, request);
+        if (!User.IsInRole("Admin") && !TryGetUserId(out _))
+        {
+            return Unauthorized();
+        }
+        var ownerUserId = User.IsInRole("Admin") ? null : GetUserId();
+        var res = await service.UpdateAdAsync(id, request, ownerUserId);
         Response.StatusCode = (int)res.StatusCode;
-        return res;
+        return StatusCode((int)res.StatusCode, res);
     }
 
     [HttpDelete("{id:int}")]
-    public async Task<ApiResponse<string>> DeleteAd(int id)
+    [Authorize]
+    public async Task<IActionResult> DeleteAd(int id)
     {
         _logger.LogInformation("DELETE api/Ads/{id} {date}", id, DateTime.Now);
-        var res = await service.DeleteAdAsync(id);
+        if (!User.IsInRole("Admin") && !TryGetUserId(out _))
+        {
+            return Unauthorized();
+        }
+        var ownerUserId = User.IsInRole("Admin") ? null : GetUserId();
+        var res = await service.DeleteAdAsync(id, ownerUserId);
         Response.StatusCode = (int)res.StatusCode;
-        return res;
+        return StatusCode((int)res.StatusCode, res);
     }
 
     [HttpGet("search")]
@@ -112,5 +132,15 @@ public class AdsController(
         var res = await service.GetAdViewsAsync(id);
         Response.StatusCode = (int)res.StatusCode;
         return res;
+    }
+
+    private bool TryGetUserId(out int userId)
+    {
+        return int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out userId);
+    }
+
+    private int? GetUserId()
+    {
+        return TryGetUserId(out var userId) ? userId : null;
     }
 }

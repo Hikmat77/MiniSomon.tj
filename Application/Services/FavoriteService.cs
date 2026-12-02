@@ -54,16 +54,21 @@ public class FavoriteService(
         : new ApiResponse<string>(HttpStatusCode.NotFound, "Favorite not found.");
     }
 
-    public async Task<ApiResponse<List<AdDto>>> GetUserFavoritesAsync(int userId)
+    public async Task<PagedResponse<AdDto>> GetUserFavoritesAsync(int userId, Domain.Filters.PaginationParameters pagination)
     {
         var user = await _userRepository.GetUserAsync(userId);
         if (user == null)
         {
-            return new ApiResponse<List<AdDto>>(HttpStatusCode.NotFound, "User not found.");
+            return new PagedResponse<AdDto>(HttpStatusCode.NotFound, "User not found.");
         }
-        var ads = await repository.GetUserFavoriteAdsAsync(userId);
-        var res = ads.Select(ToDto).ToList();
-        return new ApiResponse<List<AdDto>>(HttpStatusCode.OK, "List of favorite ads of the user.", res);
+        var ads = await repository.GetUserFavoriteAdsAsync(userId, pagination);
+        var res = ads.Items.Select(ToDto).ToList();
+        return new PagedResponse<AdDto>(
+            res,
+            ads.TotalCount,
+            ads.PageNumber,
+            ads.PageSize,
+            "List of favorite ads of the user.");
     }
 
     public async Task<ApiResponse<int>> GetFavoritesCountAsync(int adId)

@@ -1,4 +1,5 @@
 using Domain.Entities;
+using Domain.Filters;
 using Domain.Interfaces;
 using Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -39,14 +40,18 @@ public class FavoriteRepository(AppDbContext appDbContext) : IFavoriteRepository
         return await _context.Favorites.CountAsync(x => x.AdId == adId);
     }
 
-    public async Task<List<Ad>> GetUserFavoriteAdsAsync(int userId)
+    public async Task<PagedResult<Ad>> GetUserFavoriteAdsAsync(int userId, PaginationParameters pagination)
     {
-        return await _context.Ads
+        var query = _context.Ads
             .AsNoTracking()
             .Include(x => x.User)
             .Include(x => x.Category)
             .Where(x => x.Favorites.Any(f => f.UserId == userId))
-            .OrderByDescending(x => x.Id)
-            .ToListAsync();
+            .OrderByDescending(x => x.Id);
+        var totalCount = await query.CountAsync();
+        var skip = (int)Math.Min((long)(pagination.PageNumber - 1) * pagination.PageSize, int.MaxValue);
+        var items = await query.Skip(skip).Take(pagination.PageSize).ToListAsync();
+
+        return new PagedResult<Ad>(items, totalCount, pagination.PageNumber, pagination.PageSize);
     }
 }

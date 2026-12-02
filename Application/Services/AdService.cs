@@ -53,7 +53,7 @@ public class AdService(
         : new ApiResponse<string>(HttpStatusCode.InternalServerError, "Not added.");
     }
 
-    public async Task<ApiResponse<string>> UpdateAdAsync(int id, UpdateAdDto request)
+    public async Task<ApiResponse<string>> UpdateAdAsync(int id, UpdateAdDto request, int? ownerUserId)
     {
         if (IsInvalid(request.Title, request.Description, request.Location, request.Price))
         {
@@ -80,15 +80,15 @@ public class AdService(
             Status = status,
             CategoryId = request.CategoryId
         };
-        var res = await repository.UpdateAdAsync(ad);
+        var res = await repository.UpdateAdAsync(ad, ownerUserId);
         return res == true
         ? new ApiResponse<string>(HttpStatusCode.OK, "Updated!")
         : new ApiResponse<string>(HttpStatusCode.NotFound, "Ad not found.");
     }
 
-    public async Task<ApiResponse<string>> DeleteAdAsync(int id)
+    public async Task<ApiResponse<string>> DeleteAdAsync(int id, int? ownerUserId)
     {
-        var res = await repository.DeleteAdAsync(id);
+        var res = await repository.DeleteAdAsync(id, ownerUserId);
         return res == true
         ? new ApiResponse<string>(HttpStatusCode.OK, "Deleted!")
         : new ApiResponse<string>(HttpStatusCode.NotFound, "Ad not found.");
