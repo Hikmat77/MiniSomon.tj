@@ -178,7 +178,7 @@ public class AdService(
                 Id = x.User.Id,
                 FullName = x.User.FullName,
                 Phone = x.User.Phone,
-                Email = x.User.Email
+                Email = x.User.Email ?? string.Empty
             },
             Category = x.Category is null ? null : new CategoryDto()
             {

@@ -11,9 +11,11 @@
           "Application": "1.0.0",
           "Domain": "1.0.0",
           "Infrastructure": "1.0.0",
+          "MailKit": "5.0.0",
           "Microsoft.AspNetCore.Authentication.JwtBearer": "10.0.10",
           "Microsoft.AspNetCore.OpenApi": "10.0.10",
-          "Microsoft.EntityFrameworkCore.Design": "10.0.15",
+          "Microsoft.EntityFrameworkCore.Design": "10.0.16",
+          "Quartz.Extensions.Hosting": "4.9.2",
           "Serilog.AspNetCore": "10.0.0",
           "Serilog.Sinks.File": "7.0.0",
           "Swashbuckle.AspNetCore": "10.3.1"
@@ -30,6 +32,17 @@
           }
         }
       },
+      "MailKit/5.0.0": {
+        "dependencies": {
+          "MimeKit.Core": "5.0.0"
+        },
+        "runtime": {
+          "lib/net10.0/MailKit.dll": {
+            "assemblyVersion": "5.0.0.0",
+            "fileVersion": "5.0.0.0"
+          }
+        }
+      },
       "Microsoft.AspNetCore.Authentication.JwtBearer/10.0.10": {
         "dependencies": {
           "Microsoft.IdentityModel.Protocols.OpenIdConnect": "8.19.2"
@@ -38,6 +51,17 @@
           "lib/net10.0/Microsoft.AspNetCore.Authentication.JwtBearer.dll": {
             "assemblyVersion": "10.0.10.0",
             "fileVersion": "10.0.1026.32716"
+          }
+        }
+      },
+      "Microsoft.AspNetCore.Identity.EntityFrameworkCore/10.0.16": {
+        "dependencies": {
+          "Microsoft.EntityFrameworkCore.Relational": "10.0.16"
+        },
+        "runtime": {
+          "lib/net10.0/Microsoft.AspNetCore.Identity.EntityFrameworkCore.dll": {
+            "assemblyVersion": "10.0.16.0",
+            "fileVersion": "10.0.1626.57010"
           }
         }
       },
@@ -340,60 +364,60 @@
           }
         }
       },
-      "Microsoft.EntityFrameworkCore/10.0.15": {
+      "Microsoft.EntityFrameworkCore/10.0.16": {
         "dependencies": {
-          "Microsoft.EntityFrameworkCore.Abstractions": "10.0.15"
+          "Microsoft.EntityFrameworkCore.Abstractions": "10.0.16"
         },
         "runtime": {
           "lib/net10.0/Microsoft.EntityFrameworkCore.dll": {
-            "assemblyVersion": "10.0.15.0",
-            "fileVersion": "10.0.1526.53008"
+            "assemblyVersion": "10.0.16.0",
+            "fileVersion": "10.0.1626.57010"
           }
         }
       },
-      "Microsoft.EntityFrameworkCore.Abstractions/10.0.15": {
+      "Microsoft.EntityFrameworkCore.Abstractions/10.0.16": {
         "runtime": {
           "lib/net10.0/Microsoft.EntityFrameworkCore.Abstractions.dll": {
-            "assemblyVersion": "10.0.15.0",
-            "fileVersion": "10.0.1526.53008"
+            "assemblyVersion": "10.0.16.0",
+            "fileVersion": "10.0.1626.57010"
           }
         }
       },
-      "Microsoft.EntityFrameworkCore.Design/10.0.15": {
+      "Microsoft.EntityFrameworkCore.Design/10.0.16": {
         "dependencies": {
           "Humanizer.Core": "2.14.1",
           "Microsoft.Build.Framework": "18.0.2",
           "Microsoft.CodeAnalysis.CSharp": "5.0.0",
           "Microsoft.CodeAnalysis.CSharp.Workspaces": "5.0.0",
           "Microsoft.CodeAnalysis.Workspaces.MSBuild": "5.0.0",
-          "Microsoft.EntityFrameworkCore.Relational": "10.0.15",
-          "Microsoft.Extensions.DependencyModel": "10.0.15",
+          "Microsoft.EntityFrameworkCore.Relational": "10.0.16",
+          "Microsoft.Extensions.DependencyModel": "10.0.16",
           "Mono.TextTemplating": "3.0.0",
           "Newtonsoft.Json": "13.0.4"
         },
         "runtime": {
           "lib/net10.0/Microsoft.EntityFrameworkCore.Design.dll": {
-            "assemblyVersion": "10.0.15.0",
-            "fileVersion": "10.0.1526.53008"
+            "assemblyVersion": "10.0.16.0",
+            "fileVersion": "10.0.1626.57010"
           }
         }
       },
-      "Microsoft.EntityFrameworkCore.Relational/10.0.15": {
+      "Microsoft.EntityFrameworkCore.Relational/10.0.16": {
         "dependencies": {
-          "Microsoft.EntityFrameworkCore": "10.0.15"
+          "Microsoft.EntityFrameworkCore": "10.0.16"
         },
         "runtime": {
           "lib/net10.0/Microsoft.EntityFrameworkCore.Relational.dll": {
-            "assemblyVersion": "10.0.15.0",
-            "fileVersion": "10.0.1526.53008"
+            "assemblyVersion": "10.0.16.0",
+            "fileVersion": "10.0.1626.57010"
           }
         }
       },
-      "Microsoft.Extensions.DependencyModel/10.0.15": {
+      "Microsoft.Extensions.DependencyModel/10.0.16": {
         "runtime": {
           "lib/net10.0/Microsoft.Extensions.DependencyModel.dll": {
-            "assemblyVersion": "10.0.0.15",
-            "fileVersion": "10.0.1526.53008"
+            "assemblyVersion": "10.0.0.16",
+            "fileVersion": "10.0.1626.57010"
           }
         }
       },
@@ -478,6 +502,14 @@
           }
         }
       },
+      "MimeKit.Core/5.0.0": {
+        "runtime": {
+          "lib/net10.0/MimeKit.Core.dll": {
+            "assemblyVersion": "5.0.0.0",
+            "fileVersion": "5.0.0.0"
+          }
+        }
+      },
       "Mono.TextTemplating/3.0.0": {
         "dependencies": {
           "System.CodeDom": "6.0.0"
@@ -507,8 +539,8 @@
       },
       "Npgsql.EntityFrameworkCore.PostgreSQL/10.0.4": {
         "dependencies": {
-          "Microsoft.EntityFrameworkCore": "10.0.15",
-          "Microsoft.EntityFrameworkCore.Relational": "10.0.15",
+          "Microsoft.EntityFrameworkCore": "10.0.16",
+          "Microsoft.EntityFrameworkCore.Relational": "10.0.16",
           "Npgsql": "10.0.4"
         },
         "runtime": {
@@ -516,6 +548,19 @@
             "assemblyVersion": "10.0.4.0",
             "fileVersion": "10.0.4.0"
           }
+        }
+      },
+      "Quartz/4.9.2": {
+        "runtime": {
+          "lib/net10.0/Quartz.dll": {
+            "assemblyVersion": "4.9.2.0",
+            "fileVersion": "4.9.2.0"
+          }
+        }
+      },
+      "Quartz.Extensions.Hosting/4.9.2": {
+        "dependencies": {
+          "Quartz": "4.9.2"
         }
       },
       "Serilog/4.3.0": {
@@ -579,7 +624,7 @@
       },
       "Serilog.Settings.Configuration/10.0.0": {
         "dependencies": {
-          "Microsoft.Extensions.DependencyModel": "10.0.15",
+          "Microsoft.Extensions.DependencyModel": "10.0.16",
           "Serilog": "4.3.0"
         },
         "runtime": {
@@ -762,8 +807,10 @@
       "Infrastructure/1.0.0": {
         "dependencies": {
           "Domain": "1.0.0",
-          "Microsoft.EntityFrameworkCore": "10.0.15",
-          "Microsoft.EntityFrameworkCore.Relational": "10.0.15",
+          "Microsoft.AspNetCore.Authentication.JwtBearer": "10.0.10",
+          "Microsoft.AspNetCore.Identity.EntityFrameworkCore": "10.0.16",
+          "Microsoft.EntityFrameworkCore": "10.0.16",
+          "Microsoft.EntityFrameworkCore.Relational": "10.0.16",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "10.0.4"
         },
         "runtime": {
@@ -788,12 +835,26 @@
       "path": "humanizer.core/2.14.1",
       "hashPath": "humanizer.core.2.14.1.nupkg.sha512"
     },
+    "MailKit/5.0.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-PG6hnsklTzd/iK9A6j03OxDOas9mh8zOBkbPzcsLmFOODE8Hw3HTy7HAKiJvVHXNpKc3/KMVG/4QvOAKCBbGhA==",
+      "path": "mailkit/5.0.0",
+      "hashPath": "mailkit.5.0.0.nupkg.sha512"
+    },
     "Microsoft.AspNetCore.Authentication.JwtBearer/10.0.10": {
       "type": "package",
       "serviceable": true,
       "sha512": "sha512-VAcqS42zb9WJd9DjPdkVTS5YrQENmNzPNJuRu8VAW7x3TEWUipc4d4hHzVJdFB0h/KLdr4XcXZzRHcUOKVanMQ==",
       "path": "microsoft.aspnetcore.authentication.jwtbearer/10.0.10",
       "hashPath": "microsoft.aspnetcore.authentication.jwtbearer.10.0.10.nupkg.sha512"
+    },
+    "Microsoft.AspNetCore.Identity.EntityFrameworkCore/10.0.16": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-859VhjdIrQRdvf/cLsPyCdGDKj9M4HjqgjXuHgXPAkmjOLqCldM6ChyOIz+HATU/+Cr1KKS66iLaY4l5tFe4NQ==",
+      "path": "microsoft.aspnetcore.identity.entityframeworkcore/10.0.16",
+      "hashPath": "microsoft.aspnetcore.identity.entityframeworkcore.10.0.16.nupkg.sha512"
     },
     "Microsoft.AspNetCore.OpenApi/10.0.10": {
       "type": "package",
@@ -851,40 +912,40 @@
       "path": "microsoft.codeanalysis.workspaces.msbuild/5.0.0",
       "hashPath": "microsoft.codeanalysis.workspaces.msbuild.5.0.0.nupkg.sha512"
     },
-    "Microsoft.EntityFrameworkCore/10.0.15": {
+    "Microsoft.EntityFrameworkCore/10.0.16": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-cp0ocqFrk6SXPy5xAI4gf2RlTk7jO4LcybDGWKp5F5zjPKyn2fEulElXIrCWreQFe8/4u01xoVhscrabhOOnhw==",
-      "path": "microsoft.entityframeworkcore/10.0.15",
-      "hashPath": "microsoft.entityframeworkcore.10.0.15.nupkg.sha512"
+      "sha512": "sha512-qwoVrgJ22rLp++53XnK5LFG8xlPjIGggfjOITfwnOlzKdq5toumDSDMQED89e7m7q5N3esanEqkUaanW5EaYTw==",
+      "path": "microsoft.entityframeworkcore/10.0.16",
+      "hashPath": "microsoft.entityframeworkcore.10.0.16.nupkg.sha512"
     },
-    "Microsoft.EntityFrameworkCore.Abstractions/10.0.15": {
+    "Microsoft.EntityFrameworkCore.Abstractions/10.0.16": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-aLHlTnngp1CcWF5gWbqNwcfROjINCaQVKoySCFpl8O/EQaCdvtW+miv9KoSpKDtWIN+W7lZ8yr4KnbK3hp9oYQ==",
-      "path": "microsoft.entityframeworkcore.abstractions/10.0.15",
-      "hashPath": "microsoft.entityframeworkcore.abstractions.10.0.15.nupkg.sha512"
+      "sha512": "sha512-T2kfP0qUwgENbmSFgWUhzFeUw8UPXd+RVFju3lQCcGtYhTWZ3XSUy/jypA/FSVagvb1zqZzVPtLMmSJRGQIFlA==",
+      "path": "microsoft.entityframeworkcore.abstractions/10.0.16",
+      "hashPath": "microsoft.entityframeworkcore.abstractions.10.0.16.nupkg.sha512"
     },
-    "Microsoft.EntityFrameworkCore.Design/10.0.15": {
+    "Microsoft.EntityFrameworkCore.Design/10.0.16": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-qCTGE4sLT4BJECCedcx5AYXlj9cc3mDgtWyxyeGAQxxpxSFh0nJ0tb/8djU/nVdtILlrXSWAisMeMOIFfPO1WA==",
-      "path": "microsoft.entityframeworkcore.design/10.0.15",
-      "hashPath": "microsoft.entityframeworkcore.design.10.0.15.nupkg.sha512"
+      "sha512": "sha512-vwZ7cz7e3ssRmZQx/C5v3TAITiiql+J2E6HRig4ZA4fco+AxNeDKTIrzUgvwr3dSkirWxRMZdVkStEuWIO6+Xw==",
+      "path": "microsoft.entityframeworkcore.design/10.0.16",
+      "hashPath": "microsoft.entityframeworkcore.design.10.0.16.nupkg.sha512"
     },
-    "Microsoft.EntityFrameworkCore.Relational/10.0.15": {
+    "Microsoft.EntityFrameworkCore.Relational/10.0.16": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-8rEj7IN4+cW1fXkENqCsHeqDrty3izIvWIw6YlXA3sYLPpie1S1MMAWrF3/QjPSI9AWL3sXT6tQqBeNeX6QWEw==",
-      "path": "microsoft.entityframeworkcore.relational/10.0.15",
-      "hashPath": "microsoft.entityframeworkcore.relational.10.0.15.nupkg.sha512"
+      "sha512": "sha512-tIg2/qG9bgBhksejMon7Qm79H6p+pQZms28Z9u7qKaSFLExEzgLiPyYtjb0rn2ENkUHshtuNDYnCfBvSa/EwJA==",
+      "path": "microsoft.entityframeworkcore.relational/10.0.16",
+      "hashPath": "microsoft.entityframeworkcore.relational.10.0.16.nupkg.sha512"
     },
-    "Microsoft.Extensions.DependencyModel/10.0.15": {
+    "Microsoft.Extensions.DependencyModel/10.0.16": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-087ome/PndkacsUGmB6OoTyhQ3UwoSRqv9odKbvdD4h3o6TqSIVIK/v1WaNKZ/oiMUVuMcV0l2yXdt55RHRxGw==",
-      "path": "microsoft.extensions.dependencymodel/10.0.15",
-      "hashPath": "microsoft.extensions.dependencymodel.10.0.15.nupkg.sha512"
+      "sha512": "sha512-MTCvZDWqNy4bLfR2fHpndBnbBEz518Ptme0rpIZC1RFY1j5juGv8TLjk8JDlpF1s424bqza/50aGfPTOQqR/1g==",
+      "path": "microsoft.extensions.dependencymodel/10.0.16",
+      "hashPath": "microsoft.extensions.dependencymodel.10.0.16.nupkg.sha512"
     },
     "Microsoft.IdentityModel.Abstractions/8.19.2": {
       "type": "package",
@@ -942,6 +1003,13 @@
       "path": "microsoft.visualstudio.solutionpersistence/1.0.52",
       "hashPath": "microsoft.visualstudio.solutionpersistence.1.0.52.nupkg.sha512"
     },
+    "MimeKit.Core/5.0.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-0RLaVyex/BjUGqiw9xtGwzyCMaBcsu33Rth61bDCeVeQaaQK7tjcy4TA+nHKTqwUdp4OGd+gnhuq2fuR+c20qA==",
+      "path": "mimekit.core/5.0.0",
+      "hashPath": "mimekit.core.5.0.0.nupkg.sha512"
+    },
     "Mono.TextTemplating/3.0.0": {
       "type": "package",
       "serviceable": true,
@@ -969,6 +1037,20 @@
       "sha512": "sha512-KRFbmHOn260bgSSQTKZsKtvEFW1k1AaZUtb/IPmW31M47qMkzAOglP7FHQgMeqpZeMJ2rjRwczfEUP5lyWUAdA==",
       "path": "npgsql.entityframeworkcore.postgresql/10.0.4",
       "hashPath": "npgsql.entityframeworkcore.postgresql.10.0.4.nupkg.sha512"
+    },
+    "Quartz/4.9.2": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-Rv0P5tFLHQH1TL6EVrdGUh2gWrv8A1HRPMHJaip9qBypjDqvTm7OfQ622i1FisOber/O9R81sN5dLNyKc4uKJg==",
+      "path": "quartz/4.9.2",
+      "hashPath": "quartz.4.9.2.nupkg.sha512"
+    },
+    "Quartz.Extensions.Hosting/4.9.2": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-v1AnlTdmRNDLfWJbcnVOHuIZ+hwXzyFIzPtYMToSEq5zNvne4KnoF4RYH+atWhZ4jKQk3DxGdgUUHNP2BRqo1g==",
+      "path": "quartz.extensions.hosting/4.9.2",
+      "hashPath": "quartz.extensions.hosting.4.9.2.nupkg.sha512"
     },
     "Serilog/4.3.0": {
       "type": "package",

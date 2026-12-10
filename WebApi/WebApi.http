@@ -1,7 +1,7 @@
 @WebApi_HostAddress = http://localhost:5079
 
 ### Register the first user (Admin) or a later user (User)
-POST {{WebApi_HostAddress}}/api/auth/register
+POST {{WebApi_HostAddress}}/auth/register
 Content-Type: application/json
 
 {
@@ -12,7 +12,7 @@ Content-Type: application/json
 }
 
 ### Login and copy the returned token to @token
-POST {{WebApi_HostAddress}}/api/auth/login
+POST {{WebApi_HostAddress}}/auth/login
 Content-Type: application/json
 
 {
@@ -23,12 +23,18 @@ Content-Type: application/json
 ###
 @token = replace-with-jwt
 
-### Browse paginated ads (public)
-GET {{WebApi_HostAddress}}/api/ads?pageNumber=1&pageSize=10
+### Browse paginated ads (authenticated, like ClinicQueue resource endpoints)
+GET {{WebApi_HostAddress}}/ads?pageNumber=1&pageSize=10
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Search categories with pagination
+GET {{WebApi_HostAddress}}/categories?name=electronics&pageNumber=1&pageSize=10
+Authorization: Bearer {{token}}
 Accept: application/json
 
 ### Create an ad for the authenticated user
-POST {{WebApi_HostAddress}}/api/ads
+POST {{WebApi_HostAddress}}/ads
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
@@ -41,7 +47,7 @@ Content-Type: application/json
 }
 
 ### Admin-only: create a category
-POST {{WebApi_HostAddress}}/api/categories
+POST {{WebApi_HostAddress}}/categories
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
@@ -49,3 +55,7 @@ Content-Type: application/json
   "name": "Electronics",
   "description": "Electronic goods"
 }
+
+### Logout (client must discard the stateless JWT)
+POST {{WebApi_HostAddress}}/auth/logout
+Authorization: Bearer {{token}}

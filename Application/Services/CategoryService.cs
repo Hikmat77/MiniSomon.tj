@@ -3,6 +3,7 @@ using Application.DTOs.categories;
 using Application.Interfaces;
 using Application.Responses;
 using Domain.Entities;
+using Domain.Filters;
 using Domain.Interfaces;
 
 namespace Application.Services;
@@ -79,15 +80,21 @@ public class CategoryService(ICategoryRepository categoryRepository) : ICategory
         return new ApiResponse<CategoryDto>(HttpStatusCode.OK, "Category with given id.", res);
     }
 
-    public async Task<ApiResponse<List<CategoryDto>>> GetCategoriesAsync()
+    public async Task<PagedResponse<CategoryDto>> GetCategoriesAsync(CategoryFilter filter)
     {
-        var categories = await repository.GetCategoriesAsync();
-        var res = categories.Select(x => new CategoryDto()
+        var categories = await repository.GetCategoriesAsync(filter);
+        var items = categories.Items.Select(x => new CategoryDto()
         {
             Id = x.Id,
             Name = x.Name,
             Description = x.Description
         }).ToList();
-        return new ApiResponse<List<CategoryDto>>(HttpStatusCode.OK, "List of categories.", res);
+
+        return new PagedResponse<CategoryDto>(
+            items,
+            categories.TotalCount,
+            categories.PageNumber,
+            categories.PageSize,
+            "List of categories.");
     }
 }

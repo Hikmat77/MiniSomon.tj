@@ -20,5 +20,7 @@
     <ProjectReference Include="..\Application\Application.csproj" />
     <ProjectReference Include="..\Domain\Domain.csproj" />
     <ProjectReference Include="..\Infrastructure\Infrastructure.csproj" />
+    <PackageReference Include="MailKit" Version="5.0.0" />
+    <PackageReference Include="Quartz.Extensions.Hosting" Version="4.9.2" />
   </ItemGroup>
 </Project>

@@ -8,7 +8,7 @@ namespace WebAPI.Services;
 
 public sealed class TokenService(IConfiguration configuration) : ITokenService
 {
-    public string CreateToken(User user)
+    public string CreateToken(User user, IList<string> roles)
     {
         var key = configuration["Jwt:Key"]
             ?? throw new InvalidOperationException("JWT signing key is not configured.");
@@ -23,13 +23,16 @@ public sealed class TokenService(IConfiguration configuration) : ITokenService
         var audience = configuration["Jwt:Audience"]
             ?? throw new InvalidOperationException("JWT audience is not configured.");
         var expires = DateTime.UtcNow.AddMinutes(configuration.GetValue<int>("Jwt:ExpireMinutes"));
-        var claims = new[]
+
+        var claims = new List<Claim>
         {
-            new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-            new Claim(ClaimTypes.Name, user.FullName),
-            new Claim(ClaimTypes.Email, user.Email),
-            new Claim(ClaimTypes.Role, user.Role)
+            new(ClaimTypes.NameIdentifier, user.Id.ToString()),
+            new(ClaimTypes.Name, user.FullName),
+            new(ClaimTypes.Email, user.Email ?? string.Empty)
         };
+        foreach (var role in roles)
+            claims.Add(new Claim(ClaimTypes.Role, role));
+
         var credentials = new SigningCredentials(signingKey, SecurityAlgorithms.HmacSha256);
         var token = new JwtSecurityToken(issuer, audience, claims, expires: expires, signingCredentials: credentials);
 

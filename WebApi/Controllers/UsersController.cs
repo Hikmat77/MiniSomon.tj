@@ -2,15 +2,15 @@ using Application.DTOs.users;
 using Application.Interfaces;
 using Application.Responses;
 using Domain.Filters;
-using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace WebAPI.Controllers;
 
 [ApiController]
 [Authorize]
-[Route("api/[controller]")]
+[Route("users")]
 public class UsersController(
     IUserService userService,
     ILogger<UsersController> logger) : ControllerBase
@@ -22,7 +22,7 @@ public class UsersController(
     [Authorize(Roles = "Admin")]
     public async Task<PagedResponse<UserDto>> GetUsers([FromQuery] PaginationParameters pagination)
     {
-        _logger.LogInformation("GET api/Users {date}", DateTime.Now);
+        _logger.LogInformation("GET users {date}", DateTime.Now);
         var res = await service.GetUsersAsync(pagination);
         Response.StatusCode = (int)res.StatusCode;
         return res;
@@ -35,7 +35,7 @@ public class UsersController(
         {
             return Forbid();
         }
-        _logger.LogInformation("GET api/Users/{id} {date}", id, DateTime.Now);
+        _logger.LogInformation("GET users/{id} {date}", id, DateTime.Now);
         var res = await service.GetUserAsync(id);
         Response.StatusCode = (int)res.StatusCode;
         return res;
@@ -45,7 +45,7 @@ public class UsersController(
     [Authorize(Roles = "Admin")]
     public async Task<ApiResponse<string>> AddUser(CreateUserDto request)
     {
-        _logger.LogInformation("POST api/Users {date}", DateTime.Now);
+        _logger.LogInformation("POST users {date}", DateTime.Now);
         var res = await service.AddUserAsync(request);
         Response.StatusCode = (int)res.StatusCode;
         return res;
@@ -58,7 +58,7 @@ public class UsersController(
         {
             return Forbid();
         }
-        _logger.LogInformation("PUT api/Users/{id} {date}", id, DateTime.Now);
+        _logger.LogInformation("PUT users/{id} {date}", id, DateTime.Now);
         var res = await service.UpdateUserAsync(id, request);
         Response.StatusCode = (int)res.StatusCode;
         return res;
@@ -71,7 +71,7 @@ public class UsersController(
         {
             return Forbid();
         }
-        _logger.LogInformation("DELETE api/Users/{id} {date}", id, DateTime.Now);
+        _logger.LogInformation("DELETE users/{id} {date}", id, DateTime.Now);
         var res = await service.DeleteUserAsync(id);
         Response.StatusCode = (int)res.StatusCode;
         return res;

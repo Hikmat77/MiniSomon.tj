@@ -2,15 +2,15 @@ using Application.DTOs.ads;
 using Application.Interfaces;
 using Application.Responses;
 using Domain.Filters;
-using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace WebAPI.Controllers;
 
 [ApiController]
 [Authorize]
-[Route("api/[controller]")]
+[Route("favorites")]
 public class FavoritesController(
     IFavoriteService favoriteService,
     ILogger<FavoritesController> logger) : ControllerBase
@@ -25,7 +25,7 @@ public class FavoritesController(
         {
             return Forbid();
         }
-        _logger.LogInformation("POST api/Favorites/{adId}?userId={userId} {date}", adId, userId, DateTime.Now);
+        _logger.LogInformation("POST favorites/{adId}?userId={userId} {date}", adId, userId, DateTime.Now);
         var res = await service.AddFavoriteAsync(adId, targetUserId);
         Response.StatusCode = (int)res.StatusCode;
         return StatusCode((int)res.StatusCode, res);
@@ -38,7 +38,7 @@ public class FavoritesController(
         {
             return Forbid();
         }
-        _logger.LogInformation("DELETE api/Favorites/{adId}?userId={userId} {date}", adId, userId, DateTime.Now);
+        _logger.LogInformation("DELETE favorites/{adId}?userId={userId} {date}", adId, userId, DateTime.Now);
         var res = await service.DeleteFavoriteAsync(adId, targetUserId);
         Response.StatusCode = (int)res.StatusCode;
         return StatusCode((int)res.StatusCode, res);
@@ -51,17 +51,16 @@ public class FavoritesController(
         {
             return Forbid();
         }
-        _logger.LogInformation("GET api/Favorites/user/{userId} {date}", userId, DateTime.Now);
+        _logger.LogInformation("GET favorites/user/{userId} {date}", userId, DateTime.Now);
         var res = await service.GetUserFavoritesAsync(targetUserId, pagination);
         Response.StatusCode = (int)res.StatusCode;
         return StatusCode((int)res.StatusCode, res);
     }
 
     [HttpGet("count/{adId:int}")]
-    [AllowAnonymous]
     public async Task<ApiResponse<int>> GetFavoritesCount(int adId)
     {
-        _logger.LogInformation("GET api/Favorites/count/{adId} {date}", adId, DateTime.Now);
+        _logger.LogInformation("GET favorites/count/{adId} {date}", adId, DateTime.Now);
         var res = await service.GetFavoritesCountAsync(adId);
         Response.StatusCode = (int)res.StatusCode;
         return res;

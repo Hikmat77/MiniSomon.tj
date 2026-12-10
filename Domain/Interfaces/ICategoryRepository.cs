@@ -1,4 +1,5 @@
 using Domain.Entities;
+using Domain.Filters;
 
 namespace Domain.Interfaces;
 
@@ -9,5 +10,5 @@ public interface ICategoryRepository
     Task<bool> DeleteCategoryAsync(int id);
     Task<bool> HasAdsAsync(int categoryId);
     Task<Category?> GetCategoryAsync(int id);
-    Task<List<Category>> GetCategoriesAsync();
+    Task<PagedResult<Category>> GetCategoriesAsync(CategoryFilter filter);
 }

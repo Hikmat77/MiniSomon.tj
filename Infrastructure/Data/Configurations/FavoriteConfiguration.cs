@@ -11,10 +11,15 @@ public class FavoriteConfiguration : IEntityTypeConfiguration<Favorite>
         builder.ToTable("favorites");
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Id).HasColumnName("id");
-        builder.Property(x => x.UserId).HasColumnName("userid");
-        builder.Property(x => x.AdId).HasColumnName("adid");
-        builder.Property(x => x.CreatedAt).HasColumnName("createdat").HasDefaultValueSql("CURRENT_TIMESTAMP");
+        builder.Property(x => x.Id)
+            .HasColumnName("id");
+        builder.Property(x => x.UserId)
+            .HasColumnName("userid");
+        builder.Property(x => x.AdId)
+            .HasColumnName("adid");
+        builder.Property(x => x.CreatedAt)
+            .HasColumnName("createdat")
+            .HasDefaultValueSql("CURRENT_TIMESTAMP");
 
         builder.HasIndex(x => new { x.UserId, x.AdId }).IsUnique();
 

@@ -7,7 +7,7 @@ using WebAPI.Services;
 namespace WebAPI.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("auth")]
 public class AuthController(IAuthService authService) : ControllerBase
 {
     [AllowAnonymous]
@@ -31,6 +31,29 @@ public class AuthController(IAuthService authService) : ControllerBase
     public async Task<ActionResult<ApiResponse<AuthResponse>>> Login(LoginRequest request)
     {
         var response = await authService.LoginAsync(request);
+        return StatusCode((int)response.StatusCode, response);
+    }
+
+    [Authorize]
+    [HttpPost("logout")]
+    public IActionResult Logout()
+    {
+        return Ok(new { message = "Logged out. Remove the token on the client." });
+    }
+
+    [AllowAnonymous]
+    [HttpPost("forgot-password")]
+    public async Task<IActionResult> ForgotPassword(ForgotPasswordRequest request)
+    {
+        var response = await authService.ForgotPasswordAsync(request);
+        return StatusCode((int)response.StatusCode, response);
+    }
+
+    [AllowAnonymous]
+    [HttpPost("reset-password")]
+    public async Task<IActionResult> ResetPassword(ResetPasswordRequest request)
+    {
+        var response = await authService.ResetPasswordAsync(request);
         return StatusCode((int)response.StatusCode, response);
     }
 }
