@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Caching.Memory;
+using System.Text.Json;
 using System.Net;
 using Application.DTOs.categories;
 using Application.Interfaces;
@@ -8,8 +10,9 @@ using Domain.Interfaces;
 
 namespace Application.Services;
 
-public class CategoryService(ICategoryRepository categoryRepository) : ICategoryService
+public class CategoryService(ICategoryRepository categoryRepository, IMemoryCache memoryCache) : ICategoryService
 {
+    private readonly IMemoryCache _cache = memoryCache;
     private ICategoryRepository repository = categoryRepository;
 
     public async Task<ApiResponse<string>> AddCategoryAsync(CreateCategoryDto request)
@@ -24,6 +27,7 @@ public class CategoryService(ICategoryRepository categoryRepository) : ICategory
             Description = request.Description
         };
         var res = await repository.AddCategoryAsync(category);
+        _cache.Remove(CacheKeys.Version);
         return res == true
         ? new ApiResponse<string>(HttpStatusCode.Created, "Added!")
         : new ApiResponse<string>(HttpStatusCode.InternalServerError, "Not added.");
@@ -42,6 +46,7 @@ public class CategoryService(ICategoryRepository categoryRepository) : ICategory
             Description = request.Description
         };
         var res = await repository.UpdateCategoryAsync(category);
+        _cache.Remove(CacheKeys.Version);
         return res == true
         ? new ApiResponse<string>(HttpStatusCode.OK, "Updated!")
         : new ApiResponse<string>(HttpStatusCode.NotFound, "Category not found.");
@@ -59,6 +64,7 @@ public class CategoryService(ICategoryRepository categoryRepository) : ICategory
             return new ApiResponse<string>(HttpStatusCode.Conflict, "Category has ads and cannot be deleted.");
         }
         var res = await repository.DeleteCategoryAsync(id);
+        _cache.Remove(CacheKeys.Version);
         return res == true
         ? new ApiResponse<string>(HttpStatusCode.OK, "Deleted!")
         : new ApiResponse<string>(HttpStatusCode.InternalServerError, "Not deleted.");
@@ -82,19 +88,28 @@ public class CategoryService(ICategoryRepository categoryRepository) : ICategory
 
     public async Task<PagedResponse<CategoryDto>> GetCategoriesAsync(CategoryFilter filter)
     {
-        var categories = await repository.GetCategoriesAsync(filter);
-        var items = categories.Items.Select(x => new CategoryDto()
-        {
-            Id = x.Id,
-            Name = x.Name,
-            Description = x.Description
-        }).ToList();
+        var version = _cache.GetOrCreate(CacheKeys.Version, _ => Guid.NewGuid());
+        var cacheKey = $"category:getcategories:{version}:" + JsonSerializer.Serialize(new { filter });
 
-        return new PagedResponse<CategoryDto>(
-            items,
-            categories.TotalCount,
-            categories.PageNumber,
-            categories.PageSize,
-            "List of categories.");
+        return (await _cache.GetOrCreateAsync(cacheKey, async entry =>
+        {
+            entry.SlidingExpiration = TimeSpan.FromMinutes(2);
+            entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(30);
+
+            var categories = await repository.GetCategoriesAsync(filter);
+            var items = categories.Items.Select(x => new CategoryDto()
+            {
+                Id = x.Id,
+                Name = x.Name,
+                Description = x.Description
+            }).ToList();
+
+            return new PagedResponse<CategoryDto>(
+                items,
+                categories.TotalCount,
+                categories.PageNumber,
+                categories.PageSize,
+                "List of categories.");
+        }))!;
     }
 }

@@ -1,61 +1,19 @@
 @WebApi_HostAddress = http://localhost:5079
+@token = paste-jwt-here
 
-### Register the first user (Admin) or a later user (User)
-POST {{WebApi_HostAddress}}/auth/register
-Content-Type: application/json
-
-{
-  "fullName": "MiniSomon Admin",
-  "phone": "+992900000000",
-  "email": "admin@example.com",
-  "password": "ChangeThisPassword123!"
-}
-
-### Login and copy the returned token to @token
-POST {{WebApi_HostAddress}}/auth/login
+### Login (v1)
+POST {{WebApi_HostAddress}}/api/v1/auth/login
 Content-Type: application/json
 
 {
   "email": "admin@example.com",
-  "password": "ChangeThisPassword123!"
+  "password": "Admin@12345"
 }
 
-###
-@token = replace-with-jwt
-
-### Browse paginated ads (authenticated, like ClinicQueue resource endpoints)
-GET {{WebApi_HostAddress}}/ads?pageNumber=1&pageSize=10
+### List (v1)
+GET {{WebApi_HostAddress}}/api/v1/categories
 Authorization: Bearer {{token}}
-Accept: application/json
 
-### Search categories with pagination
-GET {{WebApi_HostAddress}}/categories?name=electronics&pageNumber=1&pageSize=10
-Authorization: Bearer {{token}}
-Accept: application/json
-
-### Create an ad for the authenticated user
-POST {{WebApi_HostAddress}}/ads
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-  "title": "Sample ad",
-  "description": "Ad description",
-  "price": 100,
-  "location": "Dushanbe",
-  "categoryId": 1
-}
-
-### Admin-only: create a category
-POST {{WebApi_HostAddress}}/categories
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-  "name": "Electronics",
-  "description": "Electronic goods"
-}
-
-### Logout (client must discard the stateless JWT)
-POST {{WebApi_HostAddress}}/auth/logout
+### List (v2)
+GET {{WebApi_HostAddress}}/api/v2/categories
 Authorization: Bearer {{token}}

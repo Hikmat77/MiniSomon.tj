@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using Application.DTOs.ads;
 using Application.Interfaces;
 using Application.Responses;
@@ -6,11 +7,12 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 
-namespace WebAPI.Controllers;
+namespace WebAPI.Controllers.V2;
 
 [ApiController]
+[ApiVersion("2.0")]
 [Authorize]
-[Route("favorites")]
+[Route("api/v{version:apiVersion}/favorites")]
 public class FavoritesController(
     IFavoriteService favoriteService,
     ILogger<FavoritesController> logger) : ControllerBase

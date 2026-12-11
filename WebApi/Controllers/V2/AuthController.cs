@@ -1,13 +1,15 @@
+using Asp.Versioning;
 using Application.DTOs.auth;
 using Application.Responses;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using WebAPI.Services;
 
-namespace WebAPI.Controllers;
+namespace WebAPI.Controllers.V2;
 
 [ApiController]
-[Route("auth")]
+[ApiVersion("2.0")]
+[Route("api/v{version:apiVersion}/auth")]
 public class AuthController(IAuthService authService) : ControllerBase
 {
     [AllowAnonymous]

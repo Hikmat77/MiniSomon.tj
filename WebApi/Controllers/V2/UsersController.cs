@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using Application.DTOs.users;
 using Application.Interfaces;
 using Application.Responses;
@@ -6,11 +7,12 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 
-namespace WebAPI.Controllers;
+namespace WebAPI.Controllers.V2;
 
 [ApiController]
+[ApiVersion("2.0")]
 [Authorize]
-[Route("users")]
+[Route("api/v{version:apiVersion}/users")]
 public class UsersController(
     IUserService userService,
     ILogger<UsersController> logger) : ControllerBase

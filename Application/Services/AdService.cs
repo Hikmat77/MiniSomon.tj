@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Caching.Memory;
+using System.Text.Json;
 using System.Net;
 using Application.DTOs.ads;
 using Application.DTOs.categories;
@@ -14,8 +16,10 @@ namespace Application.Services;
 public class AdService(
     IAdRepository adRepository,
     IUserRepository userRepository,
-    ICategoryRepository categoryRepository) : IAdService
+    ICategoryRepository categoryRepository,
+    IMemoryCache memoryCache) : IAdService
 {
+    private readonly IMemoryCache _cache = memoryCache;
     private IAdRepository repository = adRepository;
     private IUserRepository _userRepository = userRepository;
     private ICategoryRepository _categoryRepository = categoryRepository;
@@ -48,6 +52,7 @@ public class AdService(
             CategoryId = request.CategoryId
         };
         var res = await repository.AddAdAsync(ad);
+        _cache.Remove(CacheKeys.Version);
         return res == true
         ? new ApiResponse<string>(HttpStatusCode.Created, "Added!")
         : new ApiResponse<string>(HttpStatusCode.InternalServerError, "Not added.");
@@ -81,6 +86,7 @@ public class AdService(
             CategoryId = request.CategoryId
         };
         var res = await repository.UpdateAdAsync(ad, ownerUserId);
+        _cache.Remove(CacheKeys.Version);
         return res == true
         ? new ApiResponse<string>(HttpStatusCode.OK, "Updated!")
         : new ApiResponse<string>(HttpStatusCode.NotFound, "Ad not found.");
@@ -89,6 +95,7 @@ public class AdService(
     public async Task<ApiResponse<string>> DeleteAdAsync(int id, int? ownerUserId)
     {
         var res = await repository.DeleteAdAsync(id, ownerUserId);
+        _cache.Remove(CacheKeys.Version);
         return res == true
         ? new ApiResponse<string>(HttpStatusCode.OK, "Deleted!")
         : new ApiResponse<string>(HttpStatusCode.NotFound, "Ad not found.");
@@ -118,14 +125,23 @@ public class AdService(
 
     public async Task<PagedResponse<AdDto>> GetAdsAsync(AdFilter filter)
     {
-        var ads = await repository.GetAdsAsync(filter);
-        var items = ads.Items.Select(ToDto).ToList();
-        return new PagedResponse<AdDto>(
-            items,
-            ads.TotalCount,
-            ads.PageNumber,
-            ads.PageSize,
-            "List of ads.");
+        var version = _cache.GetOrCreate(CacheKeys.Version, _ => Guid.NewGuid());
+        var cacheKey = $"ad:getads:{version}:" + JsonSerializer.Serialize(new { filter });
+
+        return (await _cache.GetOrCreateAsync(cacheKey, async entry =>
+        {
+            entry.SlidingExpiration = TimeSpan.FromMinutes(2);
+            entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(30);
+
+            var ads = await repository.GetAdsAsync(filter);
+            var items = ads.Items.Select(ToDto).ToList();
+            return new PagedResponse<AdDto>(
+                items,
+                ads.TotalCount,
+                ads.PageNumber,
+                ads.PageSize,
+                "List of ads.");
+        }))!;
     }
 
     public async Task<PagedResponse<AdDto>> GetCategoryAdsAsync(int categoryId, AdFilter filter)

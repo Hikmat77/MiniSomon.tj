@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using Application.DTOs.ads;
 using Application.Interfaces;
 using Application.Responses;
@@ -6,11 +7,12 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 
-namespace WebAPI.Controllers;
+namespace WebAPI.Controllers.V1;
 
 [ApiController]
+[ApiVersion("1.0")]
 [Authorize]
-[Route("ads")]
+[Route("api/v{version:apiVersion}/ads")]
 public class AdsController(
     IAdService adService,
     ILogger<AdsController> logger) : ControllerBase
